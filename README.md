@@ -1,47 +1,185 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# NestJS Real-time Chat Application
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+Hệ thống chat realtime hỗ trợ multi-server với NATS, WebSocket, Redis và PostgreSQL.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## ✨ Tính năng
 
-## Description
+- ✅ Chat đơn (1-1) và chat nhóm
+- ✅ User online/offline status (presence tracking)
+- ✅ Typing indicators
+- ✅ Read receipts (seen status)
+- ✅ Message reactions (emoji)
+- ✅ Search messages (full-text search)
+- ✅ Message history pagination
+- ✅ Multi-server support với load balancing
+- ✅ Message batching vào DB (time-based với BullMQ)
+- ✅ Rate limiting (DDoS protection)
+- ✅ Keycloak JWT authentication
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## 🛠 Công nghệ
 
-## Project setup
+- **Backend**: NestJS 11
+- **WebSocket**: Socket.io với Redis adapter
+- **Message Broker**: NATS JetStream
+- **Database**: PostgreSQL với Prisma ORM
+- **Cache**: Redis (ioredis)
+- **Queue**: BullMQ
+- **Authentication**: Keycloak JWT
+
+## 🚀 Quick Start
+
+### 1. Cài đặt dependencies
 
 ```bash
-$ pnpm install
+pnpm install
+```
+
+### 2. Cấu hình môi trường
+
+```bash
+cp .env.example .env
+```
+
+Chỉnh sửa `.env` nếu cần thiết.
+
+### 3. Khởi động Docker services
+
+```bash
+pnpm docker:up
+```
+
+Services sẽ chạy:
+- PostgreSQL: `localhost:5433`
+- Redis: `localhost:6379`
+- NATS: `localhost:4222`
+- Keycloak: `http://localhost:8080` (admin/admin)
+
+### 4. Setup Database
+
+```bash
+pnpm prisma:migrate
+```
+
+### 5. Setup Keycloak
+
+Xem hướng dẫn chi tiết: [scripts/setup-keycloak.md](scripts/setup-keycloak.md)
+
+**Tóm tắt:**
+1. Truy cập `http://localhost:8080`
+2. Login với `admin/admin`
+3. Tạo realm: `chat-realm`
+4. Tạo client: `chat-client` (public, enable Direct access grants)
+5. Tạo test users: `testuser`, `testuser2`, `testuser3`
+
+### 6. Khởi động application
+
+```bash
+pnpm start:dev
+```
+
+Server chạy tại: `http://localhost:3000`
+
+## 🧪 Testing
+
+Xem hướng dẫn chi tiết: [TESTING.md](TESTING.md)
+
+### Get JWT Token
+
+```bash
+npx ts-node scripts/get-token.ts testuser password123
+```
+
+### Test REST API
+
+```bash
+npx ts-node scripts/test-api.ts YOUR_JWT_TOKEN
+```
+
+### Test WebSocket (Real-time)
+
+Mở file `test-client.html` trong browser:
+1. Paste JWT token vào input
+2. Click "Connect"
+3. Nhập conversation ID
+4. Test các tính năng: send message, typing, reactions, etc.
+
+### Multi-Server Test
+
+Terminal 1:
+```bash
+PORT=3001 pnpm start:dev
+```
+
+Terminal 2:
+```bash
+PORT=3002 pnpm start:dev
+```
+
+Kết nối users tới các server khác nhau và test messaging giữa các servers.
+
+## 📋 Available Scripts
+
+```bash
+# Development
+pnpm start:dev          # Start với watch mode
+pnpm start:debug        # Start với debug mode
+
+# Multi-server
+pnpm start:server1      # Start server trên port 3001
+pnpm start:server2      # Start server trên port 3002
+
+# Build & Production
+pnpm build             # Build application
+pnpm start:prod        # Run production build
+
+# Database
+pnpm prisma:generate   # Generate Prisma Client
+pnpm prisma:migrate    # Run migrations
+pnpm prisma:studio     # Open Prisma Studio (GUI)
+pnpm prisma:push       # Push schema to DB without migration
+
+# Docker
+pnpm docker:up         # Start all services
+pnpm docker:down       # Stop all services
+pnpm docker:logs       # View logs
+
+# Code Quality
+pnpm format            # Format code với Prettier
+pnpm lint              # Lint code với ESLint
+
+# Testing
+pnpm test              # Run unit tests
+pnpm test:e2e          # Run e2e tests
+```
+
+## 🏗 Kiến trúc
+3. Tạo realm mới: `chat-realm`
+4. Tạo client: `chat-client`
+5. Configure client: Access Type: `public`, Valid Redirect URIs: `*`
+6. Tạo user test và set password
+
+## Chạy database migrations
+
+```bash
+$ pnpm prisma:migrate
+$ pnpm prisma:generate
 ```
 
 ## Compile and run the project
 
 ```bash
-# development
-$ pnpm run start
-
-# watch mode
+# development - single server
 $ pnpm run start:dev
 
 # production mode
 $ pnpm run start:prod
+
+# Multi-server (để test load balancing)
+# Terminal 1
+$ pnpm start:server1
+
+# Terminal 2
+$ pnpm start:server2
 ```
 
 ## Run tests
@@ -57,42 +195,53 @@ $ pnpm run test:e2e
 $ pnpm run test:cov
 ```
 
-## Deployment
+## API Endpoints
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+### REST API
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+- `GET /chat/conversations` - Lấy danh sách conversations
+- `POST /chat/conversations` - Tạo conversation mới
+- `GET /chat/conversations/:id/messages` - Lấy message history
+- `POST /chat/conversations/:id/members` - Thêm members vào group
+- `DELETE /chat/conversations/:id/members/:userId` - Remove member
+- `GET /chat/messages/search` - Search messages
 
-```bash
-$ pnpm install -g @nestjs/mau
-$ mau deploy
+### WebSocket Events
+
+**Client → Server:**
+- `joinConversation` - Join vào conversation room
+- `sendMessage` - Gửi message
+- `typing` - Typing indicator
+- `messageRead` - Đánh dấu message đã đọc
+- `addReaction` - Thêm reaction emoji
+- `getMessages` - Lấy messages với pagination
+- `searchMessages` - Search trong conversation
+- `heartbeat` - Keep-alive connection
+
+**Server → Client:**
+- `newMessage` - Nhận message mới
+- `userTyping` - User đang typing
+- `userPresence` - User online/offline
+- `messageRead` - Message read receipt
+- `reactionAdded` - Reaction mới
+- `error` - Error messages
+
+## Kiến trúc
+
+### Message Flow
+```
+Client (Socket.io) → Gateway → Redis Queue → NATS → BullMQ Worker → PostgreSQL
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+### Multi-Server Support
+```
+Load Balancer → [Server 1, Server 2] → Redis Adapter → NATS → PostgreSQL
+```
 
-## Resources
+## Environment Variables
 
-Check out a few resources that may come in handy when working with NestJS:
-
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+See `.env` file for all configuration options.
 
 ## License
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+UNLICENSED
